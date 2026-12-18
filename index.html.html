@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareerBridge Lite</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:#20304a;font:16px Arial,sans-serif}.container{max-width:900px;margin:auto;padding:22px 15px}h1{color:#315bce}.card{background:white;border:1px solid #dbe4f3;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 4px 12px #0000000b}button{border:0;border-radius:8px;background:#315bce;color:white;padding:13px 18px;margin:5px 5px 5px 0;font-weight:bold;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7898ef}label{display:block;font-weight:bold;margin:16px 0 6px}input,textarea{width:100%;padding:12px;border:1px solid #bdc9dc;border-radius:8px;font:inherit}textarea{resize:vertical}.privacy{background:#eef3ff;border-left:5px solid #315bce;padding:16px;border-radius:9px}.status{color:#315bce;font-weight:bold}#resume-builder[hidden],#review[hidden]{display:none}.preview{font:11pt/1.5 'Times New Roman',serif;color:#111;white-space:pre-wrap;overflow-wrap:anywhere}.preview h2{font-size:12pt}.preview h3{font-size:11pt;border-bottom:1px solid #666;margin-top:17px}.preview p{margin:6px 0}.review-item{padding:12px;border:1px solid #ccd8ed;border-radius:8px;margin:10px 0}button.secondary{background:#52647a}@media print{body{background:white}.no-print,.form-card{display:none!important}.container{padding:0;max-width:none}.preview-card{border:0;box-shadow:none;margin:0;padding:0}.preview{font-size:11pt}}
+</style></head><body><main class="container"><div class="no-print"><h1>✦ CareerBridge Lite</h1><p>Build a professional, ATS-friendly resume.</p><div class="privacy"><strong>Student Privacy Notice</strong><p>Use fictional information for testing. Do not enter real student personal information until privacy and security reviews are completed.</p></div><div class="card"><h2>✍️ Build My Resume</h2><p>Enter education, skills, projects and experience.</p><button type="button" id="start">Start Building</button></div><p id="status" class="status" role="status" aria-live="polite"></p></div>
+<section id="resume-builder" hidden><div class="card form-card"><h2>Build Your Resume</h2><p>All details can be edited before downloading.</p><form id="resume-form">
+<label for="name">Full Name *</label><input id="name" required maxlength="120">
+<label for="phone">Phone Number</label><input id="phone" type="tel"><label for="email">Email Address</label><input id="email" type="email"><label for="location">Location</label><input id="location">
+<label for="headline">Professional Line / Headline</label><input id="headline"><label for="linkedin">LinkedIn Profile</label><input id="linkedin" type="url"><label for="github">GitHub Profile</label><input id="github" type="url"><label for="portfolio">Portfolio Website</label><input id="portfolio" type="url">
+<label for="summary">Professional Summary</label><textarea id="summary" rows="4"></textarea><label for="education">Education Qualification</label><textarea id="education" rows="4"></textarea><label for="skills">Skills</label><textarea id="skills" rows="4"></textarea><label for="projects">Projects</label><textarea id="projects" rows="4"></textarea><label for="experience">Experience / Internships</label><textarea id="experience" rows="4"></textarea><label for="certifications">Certifications</label><textarea id="certifications" rows="3"></textarea>
+<button type="button" id="word">Save Word (.docx)</button><button type="button" id="share-word">Share / Save Word on Android</button><p><a id="manual-word" hidden download="CareerBridge_ATS_Resume.docx">Alternative download link (may be blocked by WhatsApp)</a></p><button type="button" id="pdf">Save as PDF</button><button type="button" id="check">Check Spelling &amp; Grammar</button>
+<p id="download-status" role="status" aria-live="polite"></p><section id="review" hidden><h3>Review suggestions</h3><p>Accept or ignore each correction.</p><div id="suggestions"></div></section></form></div><div class="card preview-card"><h2 class="no-print">Live Resume Preview</h2><div class="preview" id="resume-preview"></div></div></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+const sections=[['PROFESSIONAL SUMMARY','summary'],['EDUCATION QUALIFICATION','education'],['SKILLS','skills'],['PROJECTS','projects'],['EXPERIENCE','experience'],['CERTIFICATIONS','certifications']];
+function entries(){let a=[{text:val('name'),bold:true,size:24}];if(val('headline'))a.push({text:val('headline')});let c=['phone','email','location'].map(val).filter(Boolean).join(' | ');if(c)a.push({text:c});let l=['linkedin','github','portfolio'].map(val).filter(Boolean).join(' | ');if(l)a.push({text:l});for(let [title,id] of sections)if(val(id)){a.push({text:title,bold:true,size:22,heading:true});a.push({text:val(id)})}return a}
+function preview(){let root=$('resume-preview');root.replaceChildren();for(let e of entries()){let tag=e.heading?'h3':e.size===24?'h2':'p',el=document.createElement(tag);el.textContent=e.text;root.append(el)}}
+$('start').addEventListener('click',()=>{$('resume-builder').hidden=false;$('status').textContent='Resume Builder opened.';$('resume-builder').scrollIntoView({block:'start'})});$('resume-form').addEventListener('input',preview);
+function escapeXML(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+function wordXML(){let p=[];for(let e of entries()){for(let line of e.text.split(/\r?\n/)){if(!line.trim())continue;p.push('<w:p><w:pPr><w:spacing w:after="100"/>'+(e.heading?'<w:pBdr><w:bottom w:val="single" w:sz="4" w:color="666666"/></w:pBdr>':'')+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'+(e.bold?'<w:b/>':'')+'<w:sz w:val="'+(e.size||20)+'"/></w:rPr><w:t xml:space="preserve">'+escapeXML(line)+'</w:t></w:r></w:p>')}}return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+p.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>'}
+// Small standards-compliant ZIP writer (stored entries, CRC32). No npm or external libraries.
+const encoder=new TextEncoder();
+const crcTable=(()=>{let t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xffffffff;for(let x of b)c=crcTable[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0}
+function u16(v){return [v&255,(v>>>8)&255]}function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+function makeZip(files){let chunks=[],central=[],offset=0,count=0;for(let [name,content] of files){let n=encoder.encode(name),d=encoder.encode(content),crc=crc32(d),size=d.length;let local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(size),...u32(size),...u16(n.length),...u16(0),...n]);chunks.push(local,d);central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(size),...u32(size),...u16(n.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...n]));offset+=local.length+size;count++}let centralSize=central.reduce((s,a)=>s+a.length,0);let end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(count),...u16(count),...u32(centralSize),...u32(offset),...u16(0)]);return new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+function makeDocx(){let files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],['_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',wordXML()]];return makeZip(files)}
+let currentWordURL=null;
+function prepareWord(){
+  if(!$('resume-form').reportValidity())return null;
+  const blob=makeDocx();
+  if(currentWordURL)URL.revokeObjectURL(currentWordURL);
+  currentWordURL=URL.createObjectURL(blob);
+  const link=$('manual-word');link.href=currentWordURL;link.hidden=false;
+  return {blob,url:currentWordURL};
+}
+$('word').addEventListener('click',async()=>{
+  try{
+    const result=prepareWord();if(!result)return;
+    const file=new File([result.blob],'CareerBridge_ATS_Resume.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    // Prefer Android's native file sharing when supported; unlike an anchor, it can
+    // hand the file directly to Drive or another app without a browser download.
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file],title:'CareerBridge ATS Resume'});
+        $('download-status').textContent='File shared. Open the destination app to find it.';
+        return;
+      }catch(err){
+        if(err.name==='AbortError'){$('download-status').textContent='Share cancelled. No file was saved.';return;}
+      }
+    }
+    const a=document.createElement('a');a.href=result.url;a.download='CareerBridge_ATS_Resume.docx';a.textContent='Download Word document';
+    document.body.appendChild(a);a.click();a.remove();
+    $('download-status').textContent='Download requested. Check Chrome Downloads. If nothing appears, this file viewer blocks generated downloads. Open the page as a hosted HTTPS site in Chrome; the link below cannot bypass that restriction.';
+  }catch(e){$('download-status').textContent='Word export error: '+e.message}
+});
+$('share-word').addEventListener('click',async()=>{
+  try{
+    const result=prepareWord();if(!result)return;
+    const file=new File([result.blob],'CareerBridge_ATS_Resume.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+      await navigator.share({files:[file],title:'CareerBridge ATS Resume'});
+      $('download-status').textContent='Share completed. Check the destination app for your Word document.';
+    }else{
+      $('download-status').textContent='This viewer cannot share files. Tap the download link above, or open CareerBridge Lite as an HTTPS website in Chrome.';
+    }
+  }catch(e){
+    $('download-status').textContent=e.name==='AbortError'?'Share cancelled. You can try the download link above.':'Sharing unavailable: '+e.message+'. Open the app in full Chrome, preferably from an HTTPS website.';
+  }
+});
+$('pdf').addEventListener('click',()=>{if(!$('resume-form').reportValidity())return;preview();window.print()});
+const spellings={intrested:'interested',finacial:'financial',experiance:'experience',comunication:'communication',managment:'management',knowlege:'knowledge',acounting:'accounting',proffesional:'professional',skils:'skills',acheived:'achieved',developement:'development',recieved:'received'};
+const grammar=[[/\bI has\b/gi,'I have'],[/\bI is\b/gi,'I am'],[/\bI are\b/gi,'I am'],[/\bI am interest in\b/gi,'I am interested in'],[/\bI have a experience\b/gi,'I have experience']];
+function scan(){let results=[];for(let id of ['headline','summary','education','skills','projects','experience','certifications']){let s=val(id);for(let m of s.matchAll(/\b[A-Za-z]+\b/g)){let replacement=spellings[m[0].toLowerCase()];if(replacement)results.push({id,old:m[0],replacement})}for(let [pattern,replacement] of grammar)for(let m of s.matchAll(pattern))results.push({id,old:m[0],replacement})}return results}
+$('check').addEventListener('click',()=>{let r=scan(),box=$('suggestions');box.replaceChildren();$('review').hidden=false;if(!r.length){box.textContent='No suggestions found by the basic offline checker.';return}for(let item of r){let div=document.createElement('div');div.className='review-item';let p=document.createElement('p');p.textContent=item.id+': “'+item.old+'” → “'+item.replacement+'”';div.append(p);for(let action of ['Accept','Ignore']){let b=document.createElement('button');b.type='button';b.textContent=action;if(action==='Ignore')b.className='secondary';b.addEventListener('click',()=>{if(action==='Accept'){let field=$(item.id),at=field.value.indexOf(item.old);if(at>=0){field.value=field.value.slice(0,at)+item.replacement+field.value.slice(at+item.old.length);preview()}}div.remove()});div.append(b)}box.append(div)}});
+preview();
+</script></body></html>
